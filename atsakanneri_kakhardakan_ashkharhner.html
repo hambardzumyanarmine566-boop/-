@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ածականների կախարդական աշխարհները</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#20104a,#512b83,#176b87);color:#fff;min-height:100vh;padding:18px}
+main{max-width:760px;margin:auto}.panel{background:#ffffff17;border:1px solid #ffffff45;border-radius:22px;padding:22px;box-shadow:0 12px 35px #0003}
+h1{text-align:center;font-size:clamp(25px,5vw,38px);margin:8px 0}p{text-align:center;line-height:1.5}.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:20px 0}
+.world{border:0;border-radius:18px;padding:17px 10px;background:#fff;color:#30204d;font-size:16px;font-weight:bold;cursor:pointer;min-height:105px}.world:disabled{opacity:.4;cursor:not-allowed}.world span{display:block;font-size:30px;margin-bottom:7px}
+button{font:inherit}.primary{background:#ffd166;color:#35204f;border:0;border-radius:14px;padding:13px 20px;font-weight:bold;cursor:pointer}.choice{display:block;width:100%;text-align:left;background:#fff;color:#292044;border:2px solid transparent;border-radius:13px;padding:14px;margin:9px 0;cursor:pointer}.choice:focus,.choice:hover{border-color:#ffd166}.choice:disabled{cursor:default;opacity:1}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.bar{height:10px;background:#ffffff40;border-radius:9px;overflow:hidden;margin:12px 0}.fill{height:100%;background:#ffd166;width:0}.feedback{padding:13px;border-radius:13px;margin:12px 0;background:#ffffff20}.hidden{display:none}.small{font-size:13px;opacity:.85}.center{text-align:center}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+</style>
+</head>
+<body><main>
+<section id="home" class="panel">
+<h1>✨ Ածականների կախարդական աշխարհները ✨</h1>
+<p>Բարի գալուստ կախարդական ճամփորդության։ Անցի՛ր աշխարհներով, պատասխանի՛ր հարցերին և հավաքի՛ր աստղիկներ։</p>
+<div class="top"><span>⭐ Միավորներ՝ <b id="scoreHome">0</b></span><button class="primary" onclick="toggleSound()" id="soundBtn">🔊 Ձայնը՝ միացված</button></div>
+<div class="worlds" id="worlds"></div>
+<p class="small">Յուրաքանչյուր աշխարհում կա 3 հարց։ Հաջորդ աշխարհը կբացվի նախորդն ավարտելուց հետո։</p>
+</section>
+<section id="game" class="panel hidden">
+<div class="top"><b id="worldName"></b><span>⭐ <b id="score">0</b></span></div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<p id="counter" class="small"></p><h2 id="question"></h2>
+<div id="answers"></div><div id="feedback" class="feedback hidden"></div>
+<div class="actions"><button class="primary hidden" id="next" onclick="nextQuestion()">Շարունակել ➜</button><button class="primary" onclick="goHome()">Աշխարհների քարտեզ</button></div>
+</section>
+<section id="end" class="panel hidden center">
+<h1>🏆 Դու հաղթահարեցիր աշխարհը։</h1><h2 id="endText"></h2><p id="endScore"></p>
+<div class="actions"><button class="primary" onclick="goHome()">Վերադառնալ քարտեզ</button></div>
+</section>
+</main>
+<script>
+const data=[
+{name:"Բառերի անտառ",icon:"🌳",q:[
+["Ո՞ր բառն է ածական։",["Արագ","Վազել","Գիրք"],0,"Արագը ցույց է տալիս գործողության/առարկայի հատկանիշ։"],
+["Ընտրի՛ր միայն ածականներից կազմված շարքը։",["Կարմիր, բարի, բարձր","Տուն, ծառ, գիրք","Գրել, կարդալ, վազել"],0,"Կարմիր, բարի և բարձր բառերը հատկանիշ են ցույց տալիս։"],
+["Ի՞նչ հարցերի է պատասխանում ածականը։",["Ո՞վ, ի՞նչ","Ինչպիսի՞, ո՞ր","Ի՞նչ անել"],1,"Ածականը պատասխանում է ինչպիսի՞, ո՞ր հարցերին։"]]},
+{name:"Համեմատության լեռներ",icon:"⛰️",q:[
+["Ո՞րն է «գեղեցիկ» բառի համեմատական աստիճանը։",["Ամենագեղեցիկ","Ավելի գեղեցիկ","Գեղեցկություն"],1,"Ավելի գեղեցիկ՝ համեմատական աստիճան։"],
+["Ո՞րն է գերադրական աստիճանը։",["Ամենաբարձր","Բարձր","Ավելի բարձր"],0,"Ամենաբարձր՝ գերադրական աստիճան։"],
+["Ո՞ր բառն է պարզ աստիճանով։",["Ավելի բարի","Ամենաբարի","Բարի"],2,"Բարի՝ դրական կամ պարզ աստիճան։"]]},
+{name:"Որակական ծով",icon:"🌊",q:[
+["Ո՞րն է որակական ածական։",["Փայտե","Քաղցր","Ամառային"],1,"Քաղցրն արտահայտում է անմիջական հատկանիշ։"],
+["Ո՞ր ածականը չի կարող համեմատվել։",["Խելացի","Երկար","Փայտե"],2,"Փայտե հարաբերական ածական է։"],
+["Որակական ածականները հիմնականում ունեն…",["Համեմատության աստիճաններ","Դեմք","Ժամանակ"],0,"Որակական ածականները հիմնականում համեմատվում են։"]]},
+{name:"Գոյականացման ամրոց",icon:"🏰",q:[
+["Ո՞ր նախադասության մեջ է ածականը գոյականաբար գործածված։",["Խելացի աշակերտը եկավ։","Խելացին հաղթեց։","Բարձր ծառը աճեց։"],1,"«Խելացին» գործածվել է առանց գոյականի՝ նրա փոխարեն։"],
+["Գոյականաբար գործածված ածականը կարող է ստանալ…",["Հոլովական վերջավորություններ","Բայի ժամանակ","Դեմք"],0,"Այն գործածվում է գոյականի նման։"],
+["Ո՞ր բառն է ածական։",["Քաջություն","Քաջ","Քաջանալ"],1,"Քաջը հատկանիշ է ցույց տալիս։"]]}
+];
+let unlocked=1,world=0,qi=0,score=0,sound=true,answered=false;
+const $=id=>document.getElementById(id);
+function tone(freq,dur=0.16,type='sine'){if(!sound)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}}
+function fx(ok){tone(ok?660:190,.2,ok?'sine':'triangle');if(ok)setTimeout(()=>tone(880,.22),120)}
+function toggleSound(){sound=!sound;$('soundBtn').textContent=sound?'🔊 Ձայնը՝ միացված':'🔇 Ձայնը՝ անջատված';if(sound)tone(600)}
+function renderWorlds(){$('worlds').innerHTML='';data.forEach((w,i)=>{let b=document.createElement('button');b.className='world';b.disabled=i>=unlocked;b.innerHTML=`<span>${w.icon}</span>${w.name}<br><small>${i<unlocked?'Բաց է':'🔒 Փակ է'}</small>`;b.onclick=()=>start(i);$('worlds').append(b)})}
+function show(id){['home','game','end'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function start(i){world=i;qi=0;show('game');renderQ()}
+function renderQ(){let q=data[world].q[qi];answered=false;$('worldName').textContent=data[world].icon+' '+data[world].name;$('score').textContent=score;$('counter').textContent=`Հարց ${qi+1} / 3`;$('progress').style.width=(qi/3*100)+'%';$('question').textContent=q[0];$('answers').innerHTML='';$('feedback').classList.add('hidden');$('next').classList.add('hidden');q[1].forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent='🔹 '+a;b.onclick=()=>answer(i);$('answers').append(b)})}
+function answer(i){if(answered)return;answered=true;let q=data[world].q[qi],ok=i===q[2];if(ok)score++;fx(ok);$('score').textContent=score;[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#27c989';else if(j===i)b.style.borderColor='#ff7777'});$('feedback').classList.remove('hidden');$('feedback').textContent=(ok?'✅ Ճի՛շտ է։ ':'❌ Փորձիր հիշել։ Ճիշտ պատասխան՝ '+q[1][q[2]]+'. ')+q[3];$('next').classList.remove('hidden');$('next').textContent=qi===2?'Ավարտել աշխարհը 🏁':'Հաջորդ հարցը ➜'}
+function nextQuestion(){if(qi<2){qi++;renderQ()}else{tone(900,.3);unlocked=Math.max(unlocked,Math.min(data.length,world+2));if(world===data.length-1){$('endText').textContent='Դու հասար բոլոր աշխարհների վերջը։';$('endScore').textContent='Ընդհանուր միավորներ՝ '+score+' / 12';show('end')}else{$('endText').textContent='Հաջորդ աշխարհը բացվեց։';$('endScore').textContent='Քո միավորները՝ '+score;show('end');$('end').querySelector('button').textContent='Գնալ հաջորդ աշխարհ ➜';$('end').querySelector('button').onclick=()=>{renderWorlds();show('home')}}} }
+function goHome(){renderWorlds();$('scoreHome').textContent=score;$('end').querySelector('button').textContent='Վերադառնալ քարտեզ';$('end').querySelector('button').onclick=goHome;show('home')}
+renderWorlds();
+</script></body></html>
